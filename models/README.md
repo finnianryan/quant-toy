@@ -9,10 +9,10 @@
 | 模型名称 | 作用 | 格式与体积 | 获取状态 / 托管位置 |
 | :--- | :--- | :--- | :--- |
 | **Tree Calibrator** | 主选股信号引擎（仅取 Grade A） | `joblib` (`1.0 MB`) | **已内置于本仓库**：[data/calibration/tree_calibrator.joblib](../data/calibration/tree_calibrator.joblib) |
-| **Qwen3-4B LoRA Adapter** | 微调适配器（用于复现/续训/自定义量化） | `safetensors` (`~132 MB`) | 待同步上传至 Hugging Face：`finnianryan/quant-toy-qwen3-4b`（`best_lora/`） |
-| **Qwen3-4B Quantized GGUF** | 线上 CPU 推理部署权重（合并 LoRA 后量化） | `Q4_K_M GGUF` (`~2.4 GB`) | 待同步上传至 Hugging Face：`finnianryan/quant-toy-qwen3-4b`（`qwen3-4b-quant-q4_k_m.gguf`） |
+| **Qwen3-4B LoRA Adapter** | 微调适配器（用于复现/续训/自定义量化） | `safetensors` (`~132 MB`) | 可通过 [colab_sft_and_infer.ipynb](../notebooks/colab_sft_and_infer.ipynb) 复现（后续亦可同步上传 Hugging Face） |
+| **Qwen3-4B Quantized GGUF** | 线上 CPU 推理部署权重（合并 LoRA 后量化） | `Q4_K_M GGUF` (`~2.4 GB`) | **[Google Drive 直接下载](https://drive.google.com/file/d/1s3xmodEWFQrYR3odaGY0ETzMi8uDfboR/view?usp=sharing)**（文件 ID：`1s3xmodEWFQrYR3odaGY0ETzMi8uDfboR`） |
 
-> **说明**：由于 GitHub 单文件硬上限为 `100 MB`（Release 单文件上限 `2 GB`），`2.4 GB` 的量化 GGUF 模型和 LoRA 权重将托管在 Hugging Face Model Hub（`https://huggingface.co/finnianryan/quant-toy-qwen3-4b`），代码仓库同步保留完整训练 Notebook（[colab_sft_and_infer.ipynb](../notebooks/colab_sft_and_infer.ipynb)）与微调数据（[datasets/sft/](../datasets/sft/)），任何人均可从零复现。
+> **说明**：由于 GitHub 单文件硬上限为 `100 MB`（Release 单文件上限 `2 GB`），`2.4 GB` 的量化 GGUF 模型托管在 Google Drive（见上表链接），代码仓库同步保留完整训练 Notebook（[colab_sft_and_infer.ipynb](../notebooks/colab_sft_and_infer.ipynb)）与微调数据（[datasets/sft/](../datasets/sft/)），任何人均可直接下载部署或从零复现。
 
 ---
 
@@ -55,14 +55,15 @@
 
 ## 4. 下载与本地启动推理（`llama.cpp`）
 
-待权重上传至 Hugging Face 后，可通过以下任一方式获取并启动本地 OpenAI 兼容推理服务：
+可直接通过 **Google Drive** 下载量化版 `qwen3-4b-quant-q4_k_m.gguf`，然后启动本地 OpenAI 兼容推理服务：
 
 ```bash
-# 方式 A：使用 huggingface-cli 下载量化版 GGUF
-pip install -U huggingface_hub
-huggingface-cli download finnianryan/quant-toy-qwen3-4b \
-  qwen3-4b-quant-q4_k_m.gguf \
-  --local-dir ./models
+# 方式 A：浏览器打开 Google Drive 下载并放到 ./models/qwen3-4b-quant-q4_k_m.gguf
+# https://drive.google.com/file/d/1s3xmodEWFQrYR3odaGY0ETzMi8uDfboR/view?usp=sharing
+
+# 方式 B：使用 gdown 命令行下载
+pip install -U gdown
+gdown 1s3xmodEWFQrYR3odaGY0ETzMi8uDfboR -O ./models/qwen3-4b-quant-q4_k_m.gguf
 
 # 启动 llama.cpp 本地推理服务（供 collect_live_data.py 与 paper_trader.py 调用）
 llama-server \
@@ -71,11 +72,6 @@ llama-server \
   --port 8080 \
   --ctx-size 2048 \
   --threads 4
-```
-
-```bash
-# 方式 B：llama-server 直接从 Hugging Face 拉取运行
-llama-server -hf finnianryan/quant-toy-qwen3-4b:Q4_K_M --host 127.0.0.1 --port 8080
 ```
 
 ---

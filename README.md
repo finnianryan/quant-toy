@@ -9,7 +9,7 @@
 
 核心思路：**绝不让小参数 LLM 盲猜仓位或独自扛单**，而是将任务拆解为 **「表格树模型主选股 + 本地微调 `Qwen3-4B` 动态调仓 + 外部事件情报防暴雷 + Python 确定性硬风控」** 四层协同架构，在云端服务器上随美股交易时段自动启停，持续运行模拟盘交易与数据飞轮。
 
-> **持续更新说明**：本项目已在 Alpaca Paper Trading 正式上线运行，**作者后续会在 [reports/LIVE_PERFORMANCE_REPORT.md](reports/LIVE_PERFORMANCE_REPORT.md) 中持续同步更新最新交易数据与阶段成绩**；微调后的 `Qwen3-4B` LoRA 与量化 GGUF 权重也将随后上传至 Hugging Face（`finnianryan/quant-toy-qwen3-4b`）。
+> **持续更新说明**：本项目已在 Alpaca Paper Trading 正式上线运行，**作者后续会在 [reports/LIVE_PERFORMANCE_REPORT.md](reports/LIVE_PERFORMANCE_REPORT.md) 中持续同步更新最新交易数据与阶段成绩**；量化后的 `Qwen3-4B` 模型（`qwen3-4b-quant-q4_k_m.gguf`）已提供 **[Google Drive 直接下载](https://drive.google.com/file/d/1s3xmodEWFQrYR3odaGY0ETzMi8uDfboR/view?usp=sharing)**（后续亦可镜像至 Hugging Face）。
 
 ---
 
@@ -20,7 +20,7 @@
 | **1. 系统实现原理** | 分层决策架构、数学公式、Tree+LLM 协同逻辑、风控边界与云端闭环 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)（深度技术版）<br>[docs/TECHNICAL_OVERVIEW.md](docs/TECHNICAL_OVERVIEW.md)（通俗导读版） |
 | **2. 数据处理与脚本** | 3 年 SIP 行情拉取、真实财报/宏观日历、42 维抗污染特征、Triple Barrier、Purged OOF 校准与全套复现脚本 | [docs/DATA_PIPELINE.md](docs/DATA_PIPELINE.md)<br>[scripts/](scripts/) · [notebooks/colab_sft_and_infer.ipynb](notebooks/colab_sft_and_infer.ipynb) |
 | **3. 模型微调数据** | 完整 `22,682` 条 SFT 指令微调数据（`train/val/test`）+ `15,000` 条样本外连续预测（已 gzip 打包，共 `4.87 MB`） | [datasets/README.md](datasets/README.md)<br>[datasets/sft/](datasets/sft/) |
-| **4. 微调后模型文件** | 内置 `tree_calibrator.joblib`（1 MB）；微调 `Qwen3-4B` LoRA 与 `Q4_K_M GGUF` 规格、HF 地址与本地部署指南 | [models/README.md](models/README.md)<br>[data/calibration/tree_calibrator.joblib](data/calibration/tree_calibrator.joblib) |
+| **4. 微调后模型文件** | 内置 `tree_calibrator.joblib`（1 MB）；微调 `Qwen3-4B` 量化 `Q4_K_M GGUF` **[Google Drive 下载](https://drive.google.com/file/d/1s3xmodEWFQrYR3odaGY0ETzMi8uDfboR/view?usp=sharing)** 与本地部署指南 | [models/README.md](models/README.md)<br>[data/calibration/tree_calibrator.joblib](data/calibration/tree_calibrator.joblib) |
 | **5. 上线成绩报告** | 离线样本外回测 PK + 线上 Alpaca Paper Trading 实测成绩与逐笔明细（**持续更新**） | [reports/LIVE_PERFORMANCE_REPORT.md](reports/LIVE_PERFORMANCE_REPORT.md) |
 
 ---
