@@ -1,4 +1,4 @@
-# Quant Toy（量化小玩具）
+# Quant Toy
 
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.11+-green.svg)](requirements.txt)
