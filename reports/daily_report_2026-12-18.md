@@ -1,5 +1,7 @@
 # 量化模拟盘阶段交易日报（2026-12-17 ～ 2026-12-18）
 
+[简体中文](daily_report_2026-12-18.md) | [English](daily_report_2026-12-18_EN.md)
+
 > **统计窗口**：`2026-12-17 04:00 EST` ～ `2026-12-18 20:00 EST`（含 `12-16` 隔夜 `3` 笔闭环，累计 `12-16 ～ 12-18` 全部 `33` 笔清零）  
 > **运行模式**：Alpaca Paper Trading（`LIVE_PAPER`）  
 > **数据来源**：`data/live_collection/2026-12-16..18_{trades,fills,signals,labeled}.jsonl`、`open_positions.json`（`{}`）及 7 天服务日志
@@ -47,7 +49,7 @@
 
 **节奏说明**：
 - `2026-12-17`：平仓 `7` 笔（5 胜 / 2 负，`+$144.45`），当日收盘净值 `$100,248.62`；其中 `12-16` 隔夜的 `MU / AMD / AMZN` 3 笔在次日开盘强平合计兑现 `+$127.27`。
-- `2026-12-18`：平仓 `8` 笔（**8 战全胜**，`+$131.98`），当日收盘净值 `$100,360.30`；含 `12-17` 隔夜的 `4` 笔（`+$51.56`）及当日新开的 `4` 笔全部命中 TP（`+$80.42`）。
+- `2026-12-18`：平仓 `8` 笔（**全部录得正收益**，`+$131.98`），当日收盘净值 `$100,360.30`；含 `12-17` 隔夜的 `4` 笔（`+$51.56`）及当日新开的 `4` 笔全部命中 TP（`+$80.42`）。
 
 ---
 
@@ -69,7 +71,7 @@
 ## 4. 本周发现的工程问题与 P0/P1 加固（2026-12-19 补丁已部署）
 
 1. **旧版服务器代码导致 `12-17` 再次隔夜与 `40310000` 报错**
-   - 现象：GCP 服务器仍运行 12-15 旧版 `paper_trader.py`，导致 `12-17` 盘后仍发送 `MARKET` 平仓单被 Alpaca 取消，`XOM / AMD / GOOGL / TSLA` 4 笔隔夜至 `12-18` 开盘平掉；且 `12-17 15:45 ET` 出现 2 条 `ERROR`：`close_position failed for AMD / XOM`（`code 40310000: insufficient qty available, held_for_orders`）。
+   - 现象：GCP 服务器仍运行 12-15 旧版 `paper_trader.py`，导致 `12-17` 盘后仍发送 `MARKET` 平仓单并被 Alpaca 取消，`XOM / AMD / GOOGL / TSLA` 4 笔隔夜至 `12-18` 开盘后完成强平；且 `12-17 15:45 ET` 出现 2 条 `ERROR`：`close_position failed for AMD / XOM`（`code 40310000: insufficient qty available, held_for_orders`）。
    - 加固（已更新 [scripts/paper_trader.py](../scripts/paper_trader.py)）：重构为**两阶段批量撤单** + `wait_for_symbols_released()` 统一轮询（`0.8s` 间隔，单轮 2 次 API 调用）；强制 `_get_open_position_safe()` 刷新实时持仓，已平仓记 `ALREADY_CLOSED`、非 RTH 按 `min(qty, qty_available)` 截断、超时记 `PENDING_CANCEL_TIMEOUT` 不盲发单；将默认强平提前至 RTH 尾盘 **`15:45 ET`**（`15:15 ET` 停开新仓），由 `_resolve_session_close_hhmm()` 自动适配半日市（如 `2026-12-24` `12:45` 强平），保留 `EXTENDED_LIMIT` 兜底；增加单标的 `try/except` 隔离与 `inspect.signature` 向后兼容。
 2. **双守护服务并发写 `.tmp` 竞态与 Parquet 覆盖风险**
    - 现象：`12-14` 与 `12-15` 各出现 1 次 `[intel] sync exception: [Errno 2] ...01_premarket_early_1635.json.tmp`。

@@ -1,6 +1,8 @@
-# Stage 7b: Google Apps Script 专用文件夹自动备份指南
+# Stage 7 配套：Google Apps Script 专用文件夹自动备份指南
 
-本方案通过一个绑定到单文件夹的 Google Apps Script Web App，让 GCP 量化机**免 OAuth、免装 rclone**，每天收盘后自动把 `~/quant/data/live_collection/` 下的实盘信号、自动标注结果、交易日志和 Alpaca 真实成交记录同步到你的 Google Drive：
+[简体中文](drive_backup_apps_script.md) | [English](en/drive_backup_apps_script.md)
+
+本方案通过一个绑定到单文件夹的 Google Apps Script Web App，让云端量化节点**免 OAuth、免装 rclone**，每日收盘后自动将 `~/quant/data/live_collection/` 下的模拟盘信号、自动标注结果、交易日志和 Alpaca 模拟盘成交记录同步至 Google Drive：
 
 - **目标文件夹**：`MyDrive/quant_sft/quant_live_backup/`
 - **Folder ID**：`<YOUR_BACKUP_FOLDER_ID>`

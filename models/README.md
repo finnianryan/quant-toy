@@ -1,5 +1,7 @@
 # Quant Toy — 模型资产说明 (Models & Model Card)
 
+[简体中文](README.md) | [English](README_EN.md)
+
 本系统采用 **「表格树校准模型（主选股）+ 微调小参数 LLM（动态仓位缩放）」** 双模型协同架构。各模型资产的获取与部署方式如下：
 
 ---
@@ -21,7 +23,7 @@
 - **文件路径**：`data/calibration/tree_calibrator.joblib`
 - **模型结构**：`70% LightGBM`（3-class `SL / TO / TP`）+ `30% LogisticRegression` + `IsotonicRegression` 概率校准。
 - **训练口径**：严格仅在 `Train` 切分（`2023-12` → `2025-12`）使用 5-fold Purged OOF + 3 天 Embargo 拟合，输入共 42 维特征（35 维数值 + 1 维 `is_rth` + 6 维有序分类）。
-- **一致性校验**：经 [scripts/export_tree_calibrator.py](../scripts/export_tree_calibrator.py) 验证，导出模型在全量 `Test` 集上与离线校准结果 `100.0000%` 零误差复现。
+- **一致性校验**：经 [scripts/export_tree_calibrator.py](../scripts/export_tree_calibrator.py) 验证，导出模型在全量 `Test` 集上与离线校准输出完全一致（无差异复现）。
 - **评级阈值**：`expected_r_A = -0.08094`、`expected_r_B = -0.13083`、`expected_r_C = -0.20796`、`p_hat_floor_B = 0.2702`（见 [grade_kelly_map.json](../data/calibration/grade_kelly_map.json)）。
 
 ---
@@ -39,7 +41,7 @@
 | 损失计算 | **Completion-Only Loss**（System + User Prompt 全部 mask 为 `-100`，仅对 Assistant JSON 计算 Loss） |
 | 训练环境 | Google Colab A100 (40GB)，`bf16 + SDPA + gradient_checkpointing=True` |
 | 实际收敛步数 | `1 Epoch`（`559` steps，Effective Batch Size `32`，`lr=2e-4` cosine，`warmup_steps=80`） |
-| 训练 / 验证 Loss | Step 200: `0.0287 / 0.0208` → Step 400: `0.0191 / 0.0155` → Step 559: `0.0172 / 0.0131`（无过拟合） |
+| 训练 / 验证 Loss | Step 200: `0.0287 / 0.0208` → Step 400: `0.0191 / 0.0155` → Step 559: `0.0172 / 0.0131`（同步平稳收敛，未见明显过拟合迹象） |
 
 ### 3.2 样本外评估结果
 
@@ -48,8 +50,8 @@
   - `Exact Key Order Rate` (`analysis → setup_grade → action`): **`100.00%`**
   - `Action Accuracy`: `74.79%`（`BUY Precision 49.59%` / `BUY Recall 50.67%`）
   - `Grade Accuracy`: `66.71%`
-- **连续测试流回测（Test 前 `15,000` 根连续 K 线，扣除 5 bps 双边滑点）**：
-  - 单独使用 LLM 选股不如纯树模型；但采用 **`Tree(A)` 主选股 + `Qwen3-4B` 动态仓位（`BUY → 5%` / `SKIP → 3%`）** 时，最大回撤压低 **35%**（`-0.20% → -0.13%`），年化夏普升至 **`+6.202`**，Profit Factor 升至 **`1.150`**。
+- **连续测试流回测（Test 集前 `15,000` 根连续 K 线，扣除 5 bps 双边滑点）**：
+  - 单独使用 LLM 选股的表现弱于纯树模型；但采用 **`Tree(A)` 主选股 + `Qwen3-4B` 动态仓位（`BUY → 5%` / `SKIP → 3%`）** 时，在以小幅让渡绝对收益（`+1.61% → +1.40%`）为代价的前提下，最大回撤降低 **35%**（`-0.20% → -0.13%`），年化夏普比率升至 **`+6.202`**，盈亏因子（Profit Factor）升至 **`1.150`**（注：年化值基于短周期连续测试样本折算，用于同口径横向对比）。
 
 ---
 

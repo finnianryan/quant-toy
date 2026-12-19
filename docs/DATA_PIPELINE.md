@@ -1,5 +1,7 @@
 # Quant Toy — 数据处理方式与脚本全流程复现指南
 
+[简体中文](DATA_PIPELINE.md) | [English](en/DATA_PIPELINE.md)
+
 本文档详细说明本项目的 **数据来源、防泄露工程规范、42 维特征计算、Triple Barrier 标注、SFT 数据集清洗**，以及每个脚本的职责与运行方式。
 
 ---
@@ -16,10 +18,10 @@
 | **Stage 4b** | [scripts/build_dataset.py](../scripts/build_dataset.py) | 校准引导清洗导出 25%/75% SFT JSONL 与无抽样连续时序回测流 | `data/processed/{train,val,test}_messages.jsonl`<br>`data/processed/{val,test}_stream.*` |
 | **Stage 5** | [notebooks/colab_sft_and_infer.ipynb](../notebooks/colab_sft_and_infer.ipynb) | Colab GPU 完成 `Qwen3-4B-Instruct-2507` LoRA SFT、权重合并与 vLLM 批量推理 | `best_lora/`、`test_predictions.jsonl` |
 | **Stage 6** | [scripts/eval_llm_backtest.py](../scripts/eval_llm_backtest.py) | 将 LLM 连续预测与 Tree Baseline 放在同一无重叠回测引擎下对比 | `data/calibration/llm_eval_report.json` |
-| **Stage 7b** | [scripts/export_tree_calibrator.py](../scripts/export_tree_calibrator.py) | 导出轻量 `tree_calibrator.joblib` 并验证 Test 集零误差一致 | `data/calibration/tree_calibrator.joblib` |
 | **Stage 7a** | [scripts/collect_live_data.py](../scripts/collect_live_data.py) | 线上 15m 实时采集行情/价差/外部情报/LLM 推理，18 bar 后自动回填标签 | `data/live_collection/*_{signals,labeled}.jsonl` |
-| **Stage 7c** | [scripts/paper_trader.py](../scripts/paper_trader.py) | Alpaca Paper Trading 自动执行与硬风控守护进程 | `data/live_collection/*_trades.jsonl` |
-| **Backup** | [scripts/sync_live_to_drive.py](../scripts/sync_live_to_drive.py) | 拉取 Alpaca 真实成交 `*_fills.jsonl` 并按 SHA-256 增量备份至 Google Drive | `data/live_collection/*_fills.jsonl` |
+| **Stage 7b** | [scripts/export_tree_calibrator.py](../scripts/export_tree_calibrator.py) | 导出轻量 `tree_calibrator.joblib` 并验证 Test 集与离线结果完全一致 | `data/calibration/tree_calibrator.joblib` |
+| **Stage 7c** | [scripts/paper_trader.py](../scripts/paper_trader.py) | Alpaca Paper Trading 模拟盘自动执行与硬风控守护进程 | `data/live_collection/*_trades.jsonl` |
+| **Backup** | [scripts/sync_live_to_drive.py](../scripts/sync_live_to_drive.py) | 拉取 Alpaca 模拟盘成交 `*_fills.jsonl` 并按 SHA-256 增量备份至 Google Drive | `data/live_collection/*_fills.jsonl` |
 
 ---
 
@@ -29,14 +31,14 @@
 
 1. **半日市过滤（Half-Day Filtering）**：
    - 在 `build_features.py` 中，通过 `SPY` 当日 RTH K 线数量（`>= 20`）以及 `13:00–16:00 ET` 成交量占比（`>= 5%`）自动剔除感恩节次日、圣诞前夜等提前收盘的半日市，防止 Triple Barrier 持仓窗口跨日失真。
-   - 实时盘中运行传入 `include_today=True`，确保尚未走完的当前交易日不会被误杀。
+   - 实时盘中运行传入 `include_today=True`，确保尚未收盘的当前交易日不会被误剔除。
 2. **严格按 `bar_close_time` 对齐多周期**：
    - 日线特征（`1d EMA20/50`、`PDH/PDL/PDC`、`20d Beta`）全部使用**前一个完整交易日（T-1）**的数据，绝不引用当日收盘价；
    - 小时线（`1h`）基于 `09:30 ET` 偏移聚合，并通过 `merge_asof(..., direction="backward")` 严格对齐到**已经收盘的上一根完整 1h K 线**（`h1_bar_close_time <= m15_bar_close_time`）。
 3. **日内网格前向填充不跨夜**：
    - 每个有效交易日构建标准 `64` 槽位 `15m` 网格（`04:00–19:45 ET`）；盘前/盘后低流动性空槽位仅在同一交易日内 `groupby("date_et").ffill()`，且填充槽位成交量强制记为 `0`，绝不把昨日收盘价延续成伪造的盘前波动。
 4. **严格时间切分 + 3 天 Embargo 隔离带**：
-   - 全量 `344,022` 行入场窗口样本按时间严格划分为：`Train`（`67%`，~24 个月，`229,555` 行）→ `3d Embargo` → `Val`（`16%`，~6 个月，`54,214` 行）→ `3d Embargo` → `Test`（`17%`，~6 个月，`57,471` 行）。
+   - 全量 `344,022` 行入场窗口样本按时间严格划分为：`Train`（`67%`，约 24 个月，`229,555` 行）→ `3d Embargo` → `Val`（`16%`，约 6 个月，`54,214` 行）→ `3d Embargo` → `Test`（`17%`，约 6 个月，`57,471` 行）（另有 `2,782` 行位于两段 3 日 Embargo 隔离带内，已剔除不参与训练与评估）。
 5. **Train-Only 5-Fold Purged OOF 校准**：
    - 树模型参数、标准化器（`StandardScaler`）、Isotonic 校准器、以及 Grade `A/B/C/NONE` 阈值**全部严格只在 `Train` 集上拟合**；交叉验证时每个验证折前后均剥离 `embargo_days = 3` 天，防止相邻交易日动量重叠造成样本内虚高。
 
@@ -58,7 +60,7 @@
    - 昨日高低点与跳空：`pd_high_dist`、`pd_low_dist`、`ret_from_pd_close`。
 4. **15m 技术指标、时段相对量能与波动状态**：
    - 动量与均值回归：`ema9_dist`、`ema20_dist`、`rsi14`、`macd_hist_pct`、`macd_rising`、`bb_pos`；
-   - **Time-of-Day RVOL（`tod_rvol_20` / `tod_rvol_3bar_mean`）**：与过去 20 个交易日**同一 15 分钟时刻**的成交量中位数/均值对比，彻底消除美股开盘放量、午盘缩量的 U 型日内周期偏差；
+   - **Time-of-Day RVOL（`tod_rvol_20` / `tod_rvol_3bar_mean`）**：与过去 20 个交易日**同一 15 分钟时刻**的成交量中位数/均值对比，有效消除美股开盘放量、午盘缩量的 U 型日内周期偏差；
    - 波动与风险收益：`atr14_pct`（RTH 口径防盘前噪音污染）、`atr_pct_rank`、`vol_regime`、`rolling_sharpe_20`（去隔夜跳空的纯日内滚动夏普）、`bar_of_day`、`is_rth`。
 5. **K 线微结构与近 10 根形态序列**：
    - 单根特征：`bar_ret_pct`、`body_ratio`、`upper_wick_ratio`、`lower_wick_ratio`、`close_pos`、`lower_wick_3bar_max`、`upper_wick_3bar_max`；
@@ -82,13 +84,13 @@
 
 ## 5. SFT 微调数据集构建逻辑（`build_dataset.py`）
 
-为了避免 LLM 学到“满盘皆买”或“靠运气反弹”的错误规律，我们采用 **校准引导清洗 + 分层难负样本采样**：
-- **剔除运气噪音（`is_lucky_noise`）**：先验树模型打分极低但事后偶然触及 TP 的 `27,839` 条样本直接丢弃，不作为正面教材。
-- **正样本 `BUY`（~25%）**：仅保留树模型高先验（`Grade A/B`）且真实止盈（`label == +1`）的优质样本。
-- **负样本 `SKIP`（~75%）**：按 4 类高价值风控场景配比抽样：
-  1. `hard_negative`（约占 SKIP 45%）：看似强势/高分但随后撞上止损的假突破陷阱；
+为了避免 LLM 学习到“过度交易”或“将偶然反弹视作有效信号”的偏差模式，我们采用 **校准引导清洗 + 分层难负样本采样**：
+- **剔除运气噪音（`is_lucky_noise`）**：先验树模型打分极低但事后偶然触及 TP 的 `27,839` 条样本直接丢弃，不作为正面训练样本。
+- **正样本 `BUY`（约 25%）**：仅保留树模型高先验（`Grade A/B`）且真实止盈（`label == +1`）的高质量样本。
+- **负样本 `SKIP`（约 75%）**：按 4 类高价值风控场景配比抽样：
+  1. `hard_negative`（约占 SKIP 45%）：看似强势/高分但随后触及止损的假突破陷阱；
   2. `event_risk`（约 19%）：财报或 FOMC/CPI/NFP 窗口；
-  3. `regime_or_vol_guard`（约 15%）：大盘走熊或低波动死水行情；
+  3. `regime_or_vol_guard`（约 15%）：大盘走熊或低波动窄幅行情；
   4. `chop_or_timeout`（约 21%）：Grade C 缺乏统计优势的震荡行情。
 - **去重与防重叠**：同标的任意两条 SFT 样本至少间隔 `min_gap = 4` 根 K 线（1 小时）。
 - **同时导出全量连续回测流**：`val_stream`（54,214 条）与 `test_stream`（57,471 条）**不做任何抽样与打乱**，确保 Stage 6 回测完全贴合真实连续交易环境。

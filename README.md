@@ -1,15 +1,17 @@
 # Quant Toy
 
+[简体中文](README.md) | [English](README_EN.md)
+
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.11+-green.svg)](requirements.txt)
 [![Base Model](https://img.shields.io/badge/Base_Model-Qwen3--4B--Instruct--2507-purple.svg)](https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507)
 [![Trading Mode](https://img.shields.io/badge/Execution-Alpaca_Paper_Trading-orange.svg)](scripts/paper_trader.py)
 
-一套面向美股 `15m` 短线的 **Long-Only（只做多）端到端量化研究、LLM 微调协同决策与 Alpaca Paper Trading 自动执行系统**。
+一套面向美股 `15m` 短线的 **Long-Only（只做多）端到端量化研究、LLM 微调协同决策与 Alpaca Paper Trading（模拟盘）自动执行系统**。
 
-核心思路：**绝不让小参数 LLM 盲猜仓位或独自扛单**，而是将任务拆解为 **「表格树模型主选股 + 本地微调 `Qwen3-4B` 动态调仓 + 外部事件情报防暴雷 + Python 确定性硬风控」** 四层协同架构，在云端服务器上随美股交易时段自动启停，持续运行模拟盘交易与数据飞轮。
+核心思路：**不依赖小参数 LLM 独立决策仓位或承担风控职责**，而是将系统拆解为 **「表格树模型主选股 + 本地微调 `Qwen3-4B` 动态调仓 + 外部事件情报风控 + Python 确定性硬风控」** 四层协同架构，在云端服务器上随美股交易时段自动启停，持续运行模拟盘交易与数据采集闭环。
 
-> **持续更新说明**：本项目已在 Alpaca Paper Trading 正式上线运行，**作者后续会在 [reports/LIVE_PERFORMANCE_REPORT.md](reports/LIVE_PERFORMANCE_REPORT.md) 中持续同步更新最新交易数据与阶段成绩**；量化后的 `Qwen3-4B` 模型（`qwen3-4b-quant-q4_k_m.gguf`）已提供 **[Google Drive 直接下载](https://drive.google.com/file/d/1s3xmodEWFQrYR3odaGY0ETzMi8uDfboR/view?usp=sharing)**（后续亦可镜像至 Hugging Face）。
+> **持续更新说明**：本项目已在 Alpaca Paper Trading 模拟盘部署运行，**后续将在 [reports/LIVE_PERFORMANCE_REPORT.md](reports/LIVE_PERFORMANCE_REPORT.md) 中持续同步更新最新交易数据与阶段表现**；量化后的 `Qwen3-4B` 模型（`qwen3-4b-quant-q4_k_m.gguf`）已提供 **[Google Drive 直接下载](https://drive.google.com/file/d/1s3xmodEWFQrYR3odaGY0ETzMi8uDfboR/view?usp=sharing)**（后续亦可镜像至 Hugging Face）。
 
 ---
 
@@ -18,10 +20,10 @@
 | 模块 | 内容说明 | 直达入口 |
 | :--- | :--- | :--- |
 | **1. 系统实现原理** | 分层决策架构、数学公式、Tree+LLM 协同逻辑、风控边界与云端闭环 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)（深度技术版）<br>[docs/TECHNICAL_OVERVIEW.md](docs/TECHNICAL_OVERVIEW.md)（通俗导读版） |
-| **2. 数据处理与脚本** | 3 年 SIP 行情拉取、真实财报/宏观日历、42 维抗污染特征、Triple Barrier、Purged OOF 校准与全套复现脚本 | [docs/DATA_PIPELINE.md](docs/DATA_PIPELINE.md)<br>[scripts/](scripts/) · [notebooks/colab_sft_and_infer.ipynb](notebooks/colab_sft_and_infer.ipynb) |
-| **3. 模型微调数据** | 完整 `22,682` 条 SFT 指令微调数据（`train/val/test`）+ `15,000` 条样本外连续预测（已 gzip 打包，共 `4.87 MB`） | [datasets/README.md](datasets/README.md)<br>[datasets/sft/](datasets/sft/) |
-| **4. 微调后模型文件** | 内置 `tree_calibrator.joblib`（1 MB）；微调 `Qwen3-4B` 量化 `Q4_K_M GGUF` **[Google Drive 下载](https://drive.google.com/file/d/1s3xmodEWFQrYR3odaGY0ETzMi8uDfboR/view?usp=sharing)** 与本地部署指南 | [models/README.md](models/README.md)<br>[data/calibration/tree_calibrator.joblib](data/calibration/tree_calibrator.joblib) |
-| **5. 上线成绩报告** | 离线样本外回测 PK + 线上 Alpaca Paper Trading 实测成绩与逐笔明细（**持续更新**） | [reports/LIVE_PERFORMANCE_REPORT.md](reports/LIVE_PERFORMANCE_REPORT.md) |
+| **2. 数据处理与脚本** | 3 年 SIP 行情拉取、真实财报/宏观日历、42 维防泄露特征、三重障碍法（Triple Barrier）标注、Purged OOF 校准与全套复现脚本 | [docs/DATA_PIPELINE.md](docs/DATA_PIPELINE.md)<br>[scripts/](scripts/) · [notebooks/colab_sft_and_infer.ipynb](notebooks/colab_sft_and_infer.ipynb) |
+| **3. 模型微调数据** | 完整 `22,682` 条 SFT 指令微调数据（`train/val/test`）+ `15,000` 条样本外连续预测（已 gzip 压缩打包，约 `4.9 MB`） | [datasets/README.md](datasets/README.md)<br>[datasets/sft/](datasets/sft/) |
+| **4. 微调后模型文件** | 内置 `tree_calibrator.joblib`（约 `1.0 MB`）；微调 `Qwen3-4B` 量化 `Q4_K_M GGUF` **[Google Drive 下载](https://drive.google.com/file/d/1s3xmodEWFQrYR3odaGY0ETzMi8uDfboR/view?usp=sharing)** 与本地部署指南 | [models/README.md](models/README.md)<br>[data/calibration/tree_calibrator.joblib](data/calibration/tree_calibrator.joblib) |
+| **5. 评估与模拟盘报告** | 离线样本外回测对比 + 线上 Alpaca Paper Trading 模拟盘实测表现与逐笔明细（**持续更新**） | [reports/LIVE_PERFORMANCE_REPORT.md](reports/LIVE_PERFORMANCE_REPORT.md) |
 
 ---
 
@@ -31,7 +33,7 @@
 Alpaca SIP 15m/1d 行情 + 实时盘口报价 (15 只龙头股 + SPY/QQQ 双基准)
         │
         ▼
-  抗污染多周期特征工程 (15m + 1h + 1d + 双基准 CAPM Alpha + ToD RVOL + 影线微结构 + 财报/宏观日历)
+  防泄露多周期特征工程 (15m + 1h + 1d + 双基准 CAPM Alpha + ToD RVOL + 影线微结构 + 财报/宏观日历)
         │
         ├──► 1. Tree Calibrator (70% LightGBM + 30% Logistic + Isotonic, Train-only Purged OOF)
         │        └─ 主选股引擎：仅取统计期望最高的 Grade A 作为入场候选
@@ -48,23 +50,24 @@ Alpaca SIP 15m/1d 行情 + 实时盘口报价 (15 只龙头股 + SPY/QQQ 双基�
 
 ---
 
-## 核心成绩速览
+## 核心评估表现速览
 
-### 1. 样本外连续回测对比（Stage 6，Test 前 `15,000` 根连续 K 线，扣除 5 bps 双边滑点）
+### 1. 样本外连续回测对比（Stage 6，Test 集前 `15,000` 根连续 K 线，扣除 5 bps 双边滑点）
 
-| 策略配置 | 交易数 | TP 命中率 | 正收益胜率 | 复利总收益 | 最大回撤 | 年化夏普 | Profit Factor |
+| 策略配置 | 交易数 | TP 命中率 | 正收益胜率 | 复利总收益 | 最大回撤 | 年化夏普比率 | 盈亏因子 (PF) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | Tree Baseline (Grade A) | 649 | 29.89% | 41.91% | +1.61% | -0.20% | +5.393 | 1.142 |
 | Qwen3-4B 独立下单 (A-only) | 265 | 26.79% | 35.85% | -0.70% | -0.99% | -1.982 | 0.858 |
 | **Tree(A) + Qwen3-4B 动态仓位 (5%/3%)** | **649** | **29.89%** | **41.91%** | **+1.40%** | **-0.13%** | **+6.202** | **1.150** |
 | **Tree(A) & LLM(A)（双 A 共振）** | 92 | **33.70%** | 40.22% | +0.27% | -0.24% | +2.216 | **1.187** |
 
-> 相比纯 Tree(A)，引入微调 `Qwen3-4B` 动态调仓将**最大回撤压低 35%**（`-0.20% → -0.13%`），年化夏普提升至 **`+6.202`**。
+> 相比纯 Tree(A)，引入微调 `Qwen3-4B` 动态调仓在保持交易笔数与胜率不变的前提下，以小幅让渡绝对收益（`+1.61% → +1.40%`）为代价，将**最大回撤降低 35%**（`-0.20% → -0.13%`），年化夏普比率由 `+5.393` 提升至 **`+6.202`**（注：该年化值基于 Test 集前 `15,000` 根连续 K 线的短周期样本折算，仅作同口径策略横向对比参考）。
 
-### 2. 线上模拟盘成绩（Alpaca Paper Trading，持续更新中）
+### 2. 线上模拟盘阶段表现（Alpaca Paper Trading，持续更新中）
 
-- **累计实测（`2026-12-16 ～ 2026-12-18`，3 个交易日）**：净值 `$100,000.00 → $100,360.30`（`+0.36%`），区间最大回撤仅 **`-0.081%`**；累计闭环 `33` 笔（22 胜 / 11 负，胜率 **`66.7%`**，实际盈亏比 **`2.90 : 1`**，已清零无持仓）。
-- 完整逐笔成交、风控复盘与后续更新记录详见 **[上线成绩报告](reports/LIVE_PERFORMANCE_REPORT.md)** 与 **[12-17~18 阶段日报](reports/daily_report_2026-12-18.md)**。
+- **累计实测（`2026-12-16 ～ 2026-12-18`，3 个交易日）**：账户净值由 `$100,000.00` 升至 `$100,360.30`（`+0.36%`），区间最大回撤 **`-0.081%`**；累计闭环 `33` 笔（22 胜 / 11 负，胜率 **`66.7%`**，实际盈亏比 **`2.90 : 1`**，期末已清仓无持仓）。
+- *客观说明：当前线上模拟盘样本期较短（仅 3 个交易日），且包含 7 笔因早期版本盘后平仓缺陷导致的隔夜次日开盘强平盈利，尚不具备统计显著性；相关缺陷已于 `2026-12-19` 完成修复。*
+- 完整逐笔成交、风控复盘与后续更新记录详见 **[评估与模拟盘报告](reports/LIVE_PERFORMANCE_REPORT.md)** 与 **[12-17～18 阶段日报](reports/daily_report_2026-12-18.md)**。
 
 ---
 
@@ -82,7 +85,7 @@ quant-toy/
 │   ├── TECHNICAL_OVERVIEW.md            # 系统原理通俗导读
 │   ├── DATA_PIPELINE.md                 # 数据处理方式、特征体系与全流程复现指南
 │   ├── intel_schedule_prompt.md         # 外部事件情报定时抓取 Prompt 与 JSON Schema
-│   └── drive_backup_apps_script.md      # 实盘日志增量备份至 Google Drive 部署指南
+│   └── drive_backup_apps_script.md      # 模拟盘日志增量备份至 Google Drive 部署指南
 ├── datasets/
 │   ├── README.md                        # SFT 微调数据集 Dataset Card 与加载示例
 │   └── sft/                             # 完整微调集 (*.jsonl.gz) + 样本外预测 + 质检报告
@@ -99,7 +102,7 @@ quant-toy/
 │   ├── test_alpaca.py                   # Alpaca API 连通性与账户检查
 │   ├── fetch_history.py                 # Stage 1: 拉取 3 年 Alpaca SIP 15m + 1d 历史行情
 │   ├── build_events.py                  # Stage 2: 构建 15 只个股财报 (AMC/BMO) + FOMC/CPI/NFP 日历
-│   ├── build_features.py                # Stage 3: 抗污染多周期特征工程与含滑点 Triple Barrier 标注
+│   ├── build_features.py                # Stage 3: 防泄露多周期特征工程与含滑点 Triple Barrier 标注
 │   ├── calibrate_signals.py             # Stage 4: Train-only 5-fold Purged OOF 校准与树回测
 │   ├── build_dataset.py                 # Stage 4b: 清洗导出 SFT JSONL 与连续时序回测流
 │   ├── eval_llm_backtest.py             # Stage 6: LLM 与 Tree Baseline 同口径连续回测对比
