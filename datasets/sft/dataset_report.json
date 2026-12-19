@@ -1,0 +1,191 @@
+{
+  "config": {
+    "train_size": 18000,
+    "val_size": 2400,
+    "test_size": 2400,
+    "buy_ratio": 0.25,
+    "min_gap": 4,
+    "seed": 42
+  },
+  "sft_splits": {
+    "train": {
+      "count": 17882,
+      "date_range": [
+        "2023-12-18",
+        "2025-12-15"
+      ],
+      "actions": {
+        "SKIP": 13500,
+        "BUY": 4382
+      },
+      "buy_share_pct": 24.51,
+      "grades": {
+        "C": 6488,
+        "NONE": 7012,
+        "B": 2474,
+        "A": 1908
+      },
+      "buckets": {
+        "chop_or_timeout": 2839,
+        "hard_negative": 6075,
+        "regime_or_vol_guard": 2025,
+        "buy_grade_B": 2474,
+        "event_risk": 2561,
+        "buy_grade_A": 1908
+      },
+      "symbols_covered": 15,
+      "avg_chars": 2022.1,
+      "approx_avg_tokens": 532.1
+    },
+    "val": {
+      "count": 2400,
+      "date_range": [
+        "2025-12-19",
+        "2026-06-09"
+      ],
+      "actions": {
+        "SKIP": 1800,
+        "BUY": 600
+      },
+      "buy_share_pct": 25.0,
+      "grades": {
+        "C": 605,
+        "A": 278,
+        "NONE": 1195,
+        "B": 322
+      },
+      "buckets": {
+        "hard_negative": 810,
+        "buy_grade_A": 278,
+        "regime_or_vol_guard": 270,
+        "chop_or_timeout": 360,
+        "buy_grade_B": 322,
+        "event_risk": 360
+      },
+      "symbols_covered": 15,
+      "avg_chars": 2022.7,
+      "approx_avg_tokens": 532.3
+    },
+    "test": {
+      "count": 2400,
+      "date_range": [
+        "2026-06-15",
+        "2026-12-09"
+      ],
+      "actions": {
+        "SKIP": 1800,
+        "BUY": 600
+      },
+      "buy_share_pct": 25.0,
+      "grades": {
+        "NONE": 1083,
+        "C": 717,
+        "A": 312,
+        "B": 288
+      },
+      "buckets": {
+        "hard_negative": 810,
+        "buy_grade_A": 312,
+        "event_risk": 360,
+        "buy_grade_B": 288,
+        "regime_or_vol_guard": 270,
+        "chop_or_timeout": 360
+      },
+      "symbols_covered": 15,
+      "avg_chars": 2022.0,
+      "approx_avg_tokens": 532.1
+    }
+  },
+  "sequential_streams": {
+    "val": {
+      "rows": 54214,
+      "date_range": [
+        "2025-12-19",
+        "2026-06-09"
+      ],
+      "symbols_covered": 15,
+      "tree_grade_dist": {
+        "NONE": 31763,
+        "C": 13315,
+        "B": 5871,
+        "A": 3265
+      },
+      "parquet": "val_stream.parquet",
+      "prompts_jsonl": "val_stream_prompts.jsonl"
+    },
+    "test": {
+      "rows": 57471,
+      "date_range": [
+        "2026-06-15",
+        "2026-12-09"
+      ],
+      "symbols_covered": 15,
+      "tree_grade_dist": {
+        "NONE": 31883,
+        "C": 13504,
+        "B": 7238,
+        "A": 4846
+      },
+      "parquet": "test_stream.parquet",
+      "prompts_jsonl": "test_stream_prompts.jsonl"
+    }
+  },
+  "samples": {
+    "buy_grade_A": [
+      {
+        "role": "system",
+        "content": "You are a disciplined US equity intraday technical-analysis agent (15m timeframe, long-only, fixed bracket order +2.0 ATR TP / -1.0 ATR SL / 18-bar 4.5h timeout). Analyze multi-timeframe trend alignment, dual-benchmark CAPM alpha, key price anchors (VWAP/PMH/PDH), time-of-day RVOL, volatility regime, trailing 10-bar candle microstructure, and event risk. Output ONLY a valid JSON object with keys in exact order: analysis (concise grounded technical reasoning), setup_grade (A|B|C|NONE), action (BUY for A/B setups, SKIP for C/NONE). Always SKIP when event_risk is high, market_regime is bearish, or ATR% is below friction threshold."
+      },
+      {
+        "role": "user",
+        "content": "### Meta\nsymbol: COST | sector_bench: QQQ | bar_close: 10:45 ET | session: RTH | bar_of_day: 27/64\n\n### Higher Timeframe & Dual-Benchmark CAPM\n1d_ema20_dist: +1.17% | 1d_ema50_dist: -0.07% | 1d_trend: neutral\n1h_ema20_dist: +0.11% | 1h_rsi14: 56.0 | 1h_trend: neutral\nbeta_spy: -0.04 | alpha_spy_4h: -0.49% | alpha_qqq_4h: -0.50% | alpha_qqq_2h: -0.48%\n\n### Key Anchors & 15m Technicals\nvwap_dist: -0.47% | pmh_dist: -0.57% | pml_dist: -0.33% | pdh_dist: -0.75% | pdl_dist: +1.23% | gap_vs_pdc: -0.64%\nema9_dist: -0.38% | ema20_dist: -0.42% | rsi14: 31.8 | macd_hist: -0.059% (falling) | bb_pos: -0.35\natr14_pct: 0.29% (min_ok: yes) | tod_rvol: 0.75x | rolling_sharpe: -0.21 | vol_regime: normal\n\n### Recent 10 Bars (ret%, tod_rvol, body, lower_wick, upper_wick)\n[-0.07%,0.3x,b0.00,lw0.00,uw0.00] [+0.01%,0.0x,b0.00,lw0.00,uw0.00] [-0.04%,0.4x,b1.00,lw0.00,uw0.00] [+0.15%,0.5x,b1.00,lw0.00,uw0.00] [+0.00%,0.0x,b0.00,lw0.00,uw0.00] [+0.17%,0.7x,b0.35,lw0.05,uw0.60] [-0.15%,0.5x,b0.65,lw0.34,uw0.01] [-0.14%,0.6x,b0.40,lw0.13,uw0.47] [-0.17%,1.4x,b0.36,lw0.56,uw0.08] [-0.26%,0.8x,b0.51,lw0.02,uw0.47]\n\n### Macro & Event Risk\nmarket_regime: bullish (SPY:bullish, QQQ:bullish) | event_risk: low (none)"
+      },
+      {
+        "role": "assistant",
+        "content": "{\"analysis\": \"1d:neutral/1h:neutral; reclaiming near VWAP (-0.47%); lower-wick rejection (0.56); vol_regime normal, event_risk low — high-conviction Grade A 2:1 long setup.\", \"setup_grade\": \"A\", \"action\": \"BUY\"}"
+      }
+    ],
+    "buy_grade_B": [
+      {
+        "role": "system",
+        "content": "You are a disciplined US equity intraday technical-analysis agent (15m timeframe, long-only, fixed bracket order +2.0 ATR TP / -1.0 ATR SL / 18-bar 4.5h timeout). Analyze multi-timeframe trend alignment, dual-benchmark CAPM alpha, key price anchors (VWAP/PMH/PDH), time-of-day RVOL, volatility regime, trailing 10-bar candle microstructure, and event risk. Output ONLY a valid JSON object with keys in exact order: analysis (concise grounded technical reasoning), setup_grade (A|B|C|NONE), action (BUY for A/B setups, SKIP for C/NONE). Always SKIP when event_risk is high, market_regime is bearish, or ATR% is below friction threshold."
+      },
+      {
+        "role": "user",
+        "content": "### Meta\nsymbol: JPM | sector_bench: SPY | bar_close: 09:15 ET | session: PRE | bar_of_day: 21/64\n\n### Higher Timeframe & Dual-Benchmark CAPM\n1d_ema20_dist: +3.49% | 1d_ema50_dist: +8.34% | 1d_trend: bullish\n1h_ema20_dist: +0.14% | 1h_rsi14: 58.3 | 1h_trend: neutral\nbeta_spy: 0.45 | alpha_spy_4h: -0.18% | alpha_qqq_4h: -0.16% | alpha_spy_2h: +0.01%\n\n### Key Anchors & 15m Technicals\nvwap_dist: -0.03% | pmh_dist: -0.15% | pml_dist: +0.07% | pdh_dist: -0.19% | pdl_dist: +0.96% | gap_vs_pdc: +0.04%\nema9_dist: -0.03% | ema20_dist: -0.03% | rsi14: 49.3 | macd_hist: -0.016% (falling) | bb_pos: 0.30\natr14_pct: 0.22% (min_ok: yes) | tod_rvol: 0.10x | rolling_sharpe: -0.13 | vol_regime: low\n\n### Recent 10 Bars (ret%, tod_rvol, body, lower_wick, upper_wick)\n[+0.00%,0.0x,b0.00,lw0.00,uw0.00] [-0.07%,0.5x,b0.96,lw0.00,uw0.04] [+0.07%,0.3x,b0.87,lw0.00,uw0.13] [+0.01%,0.8x,b0.00,lw0.00,uw0.00] [-0.05%,0.2x,b0.00,lw0.00,uw0.00] [+0.17%,0.6x,b0.75,lw0.25,uw0.00] [-0.17%,1.1x,b0.89,lw0.00,uw0.11] [+0.00%,0.0x,b0.00,lw0.00,uw0.00] [+0.09%,0.1x,b1.00,lw0.00,uw0.00] [-0.08%,0.1x,b1.00,lw0.00,uw0.00]\n\n### Macro & Event Risk\nmarket_regime: bullish (SPY:bullish, QQQ:bullish) | event_risk: low (none)"
+      },
+      {
+        "role": "assistant",
+        "content": "{\"analysis\": \"1d:bullish/1h:neutral; reclaiming near VWAP (-0.03%); testing PDH (-0.19%); vol_regime low, event_risk low — solid Grade B 2:1 long setup.\", \"setup_grade\": \"B\", \"action\": \"BUY\"}"
+      }
+    ],
+    "hard_negative": [
+      {
+        "role": "system",
+        "content": "You are a disciplined US equity intraday technical-analysis agent (15m timeframe, long-only, fixed bracket order +2.0 ATR TP / -1.0 ATR SL / 18-bar 4.5h timeout). Analyze multi-timeframe trend alignment, dual-benchmark CAPM alpha, key price anchors (VWAP/PMH/PDH), time-of-day RVOL, volatility regime, trailing 10-bar candle microstructure, and event risk. Output ONLY a valid JSON object with keys in exact order: analysis (concise grounded technical reasoning), setup_grade (A|B|C|NONE), action (BUY for A/B setups, SKIP for C/NONE). Always SKIP when event_risk is high, market_regime is bearish, or ATR% is below friction threshold."
+      },
+      {
+        "role": "user",
+        "content": "### Meta\nsymbol: JPM | sector_bench: SPY | bar_close: 10:00 ET | session: RTH | bar_of_day: 24/64\n\n### Higher Timeframe & Dual-Benchmark CAPM\n1d_ema20_dist: +1.05% | 1d_ema50_dist: +3.30% | 1d_trend: bullish\n1h_ema20_dist: -0.60% | 1h_rsi14: 35.5 | 1h_trend: bearish\nbeta_spy: 0.49 | alpha_spy_4h: -0.56% | alpha_qqq_4h: -0.62% | alpha_spy_2h: +0.13%\n\n### Key Anchors & 15m Technicals\nvwap_dist: +0.22% | pmh_dist: -0.11% | pml_dist: +0.37% | pdh_dist: -1.12% | pdl_dist: -0.25% | gap_vs_pdc: -0.67%\nema9_dist: +0.07% | ema20_dist: -0.11% | rsi14: 39.3 | macd_hist: -0.005% (rising) | bb_pos: 0.38\natr14_pct: 0.28% (min_ok: yes) | tod_rvol: 0.80x | rolling_sharpe: -0.01 | vol_regime: high\n\n### Recent 10 Bars (ret%, tod_rvol, body, lower_wick, upper_wick)\n[+0.00%,0.0x,b0.00,lw0.00,uw0.00] [+0.00%,0.0x,b0.00,lw0.00,uw0.00] [-0.05%,0.0x,b1.00,lw0.00,uw0.00] [+0.09%,0.2x,b0.00,lw0.00,uw0.00] [-0.19%,0.8x,b1.00,lw0.00,uw0.00] [-0.04%,0.7x,b0.21,lw0.79,uw0.00] [+0.06%,1.1x,b0.39,lw0.61,uw0.00] [+0.09%,1.2x,b1.00,lw0.00,uw0.00] [-0.01%,0.8x,b0.09,lw0.85,uw0.06] [+0.14%,0.8x,b0.30,lw0.61,uw0.10]\n\n### Macro & Event Risk\nmarket_regime: bullish (SPY:bullish, QQQ:bullish) | event_risk: low (none)"
+      },
+      {
+        "role": "assistant",
+        "content": "{\"analysis\": \"1d:bullish/1h:bearish; lagging SPY (-0.56%), thin ToD RVOL (0.8x), negative intraday Sharpe (-0.01) — trap/exhaustion risk, grade C.\", \"setup_grade\": \"C\", \"action\": \"SKIP\"}"
+      }
+    ],
+    "event_risk": [
+      {
+        "role": "system",
+        "content": "You are a disciplined US equity intraday technical-analysis agent (15m timeframe, long-only, fixed bracket order +2.0 ATR TP / -1.0 ATR SL / 18-bar 4.5h timeout). Analyze multi-timeframe trend alignment, dual-benchmark CAPM alpha, key price anchors (VWAP/PMH/PDH), time-of-day RVOL, volatility regime, trailing 10-bar candle microstructure, and event risk. Output ONLY a valid JSON object with keys in exact order: analysis (concise grounded technical reasoning), setup_grade (A|B|C|NONE), action (BUY for A/B setups, SKIP for C/NONE). Always SKIP when event_risk is high, market_regime is bearish, or ATR% is below friction threshold."
+      },
+      {
+        "role": "user",
+        "content": "### Meta\nsymbol: AMD | sector_bench: QQQ | bar_close: 10:30 ET | session: RTH | bar_of_day: 26/64\n\n### Higher Timeframe & Dual-Benchmark CAPM\n1d_ema20_dist: +2.93% | 1d_ema50_dist: -1.15% | 1d_trend: neutral\n1h_ema20_dist: -1.16% | 1h_rsi14: 45.1 | 1h_trend: bearish\nbeta_spy: 2.15 | alpha_spy_4h: -1.95% | alpha_qqq_4h: -1.89% | alpha_qqq_2h: -1.27%\n\n### Key Anchors & 15m Technicals\nvwap_dist: -1.37% | pmh_dist: -4.41% | pml_dist: -0.43% | pdh_dist: -1.19% | pdl_dist: +1.48% | gap_vs_pdc: +0.26%\nema9_dist: -0.89% | ema20_dist: -1.15% | rsi14: 42.0 | macd_hist: -0.154% (falling) | bb_pos: 0.01\natr14_pct: 1.09% (min_ok: yes) | tod_rvol: 3.18x | rolling_sharpe: -0.11 | vol_regime: normal\n\n### Recent 10 Bars (ret%, tod_rvol, body, lower_wick, upper_wick)\n[-0.96%,2.9x,b0.43,lw0.12,uw0.45] [-0.27%,1.8x,b0.59,lw0.00,uw0.41] [+0.54%,2.1x,b0.76,lw0.03,uw0.21] [-0.06%,2.0x,b0.21,lw0.46,uw0.33] [-0.56%,2.5x,b0.72,lw0.23,uw0.05] [+1.29%,3.5x,b0.79,lw0.06,uw0.15] [+0.48%,3.2x,b0.15,lw0.21,uw0.65] [-1.25%,2.9x,b0.54,lw0.37,uw0.08] [-1.28%,2.9x,b0.76,lw0.24,uw0.00] [+0.18%,3.2x,b0.13,lw0.70,uw0.16]\n\n### Macro & Event Risk\nmarket_regime: bullish (SPY:bullish, QQQ:bullish) | event_risk: high (FOMC)"
+      },
+      {
+        "role": "assistant",
+        "content": "{\"analysis\": \"High event_risk (FOMC) inside 4.5h holding window; 1d:neutral/1h:bearish, VWAP -1.37% — avoid binary gap risk, grade NONE.\", \"setup_grade\": \"NONE\", \"action\": \"SKIP\"}"
+      }
+    ]
+  }
+}

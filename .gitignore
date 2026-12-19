@@ -1,0 +1,34 @@
+# Secrets & local environment
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+
+# Deployment archives & internal working notes
+*.tar.gz
+HANDOFF.md
+PROJECT_STATUS.md
+logs/
+
+# Raw licensed market data & large intermediate artifacts
+# (Open-source SFT datasets are packaged cleanly under datasets/sft/*.jsonl.gz)
+data/raw/
+data/features/
+data/processed/
+data/live_collection/
+
+# Large model weights (hosted separately on Hugging Face)
+*.gguf
+*.bin
+*.safetensors
+models/best_lora/

@@ -1,0 +1,58 @@
+{
+  "thresholds": {
+    "expected_r_A": -0.08094,
+    "expected_r_B": -0.13083,
+    "expected_r_C": -0.20796,
+    "p_hat_floor_B": 0.2702
+  },
+  "grades": {
+    "A": {
+      "train_count": 18236,
+      "train_share_pct": 7.94,
+      "mean_p_hat": 0.3288,
+      "mean_expected_r": -0.02984,
+      "empirical_tp_rate": 0.2243,
+      "empirical_pos_ret_rate": 0.3865,
+      "empirical_avg_net_ret_pct": -0.0559,
+      "empirical_avg_win_pct": 0.7749,
+      "empirical_avg_loss_pct": -0.5792,
+      "quarter_kelly_position_pct": 0.0
+    },
+    "B": {
+      "train_count": 27351,
+      "train_share_pct": 11.91,
+      "mean_p_hat": 0.2978,
+      "mean_expected_r": -0.10869,
+      "empirical_tp_rate": 0.2157,
+      "empirical_pos_ret_rate": 0.3866,
+      "empirical_avg_net_ret_pct": -0.0506,
+      "empirical_avg_win_pct": 0.7046,
+      "empirical_avg_loss_pct": -0.5265,
+      "quarter_kelly_position_pct": 0.0
+    },
+    "C": {
+      "train_count": 63824,
+      "train_share_pct": 27.8,
+      "mean_p_hat": 0.2811,
+      "mean_expected_r": -0.1696,
+      "empirical_tp_rate": 0.2124,
+      "empirical_pos_ret_rate": 0.3779,
+      "empirical_avg_net_ret_pct": -0.0546,
+      "empirical_avg_win_pct": 0.5833,
+      "empirical_avg_loss_pct": -0.4421,
+      "quarter_kelly_position_pct": 0.0
+    },
+    "NONE": {
+      "train_count": 120144,
+      "train_share_pct": 52.34,
+      "mean_p_hat": 0.2726,
+      "mean_expected_r": -0.22612,
+      "empirical_tp_rate": 0.2317,
+      "empirical_pos_ret_rate": 0.3546,
+      "empirical_avg_net_ret_pct": -0.0627,
+      "empirical_avg_win_pct": 0.6714,
+      "empirical_avg_loss_pct": -0.4661,
+      "quarter_kelly_position_pct": 0.0
+    }
+  }
+}

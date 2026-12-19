@@ -1,0 +1,109 @@
+{
+  "model_name": "Qwen3-4B-Instruct-2507",
+  "split": "test",
+  "rows_evaluated": 15000,
+  "predictions_file": "data/processed/test_predictions.jsonl",
+  "sizing_mode": "diagnostic_5pct_3pct",
+  "grade_pos_map": {
+    "A": 0.05,
+    "B": 0.03,
+    "C": 0.0,
+    "NONE": 0.0
+  },
+  "json_valid_rate_pct": 100.0,
+  "key_order_rate_pct": 100.0,
+  "pred_action_dist": {
+    "SKIP": 11061,
+    "BUY": 3939
+  },
+  "pred_grade_dist": {
+    "C": 6964,
+    "NONE": 4097,
+    "B": 3561,
+    "A": 378
+  },
+  "tree_baseline_A": {
+    "trades": 649,
+    "tp_win_rate_pct": 29.89,
+    "pos_ret_rate_pct": 41.91,
+    "avg_trade_ret_pct": 0.0493,
+    "total_compounded_return_pct": 1.61,
+    "max_drawdown_pct": -0.2,
+    "annualized_sharpe": 5.393,
+    "profit_factor": 1.142,
+    "by_grade": {
+      "A": {
+        "trades": 649,
+        "tp_win_rate_pct": 29.89,
+        "pos_ret_rate_pct": 41.91,
+        "avg_net_ret_pct": 0.0493
+      }
+    }
+  },
+  "tree_baseline_AB": {
+    "trades": 1163,
+    "tp_win_rate_pct": 27.0,
+    "pos_ret_rate_pct": 39.12,
+    "avg_trade_ret_pct": -0.0198,
+    "total_compounded_return_pct": -0.6,
+    "max_drawdown_pct": -1.64,
+    "annualized_sharpe": -1.629,
+    "profit_factor": 0.964,
+    "by_grade": {
+      "A": {
+        "trades": 506,
+        "tp_win_rate_pct": 30.43,
+        "pos_ret_rate_pct": 39.72,
+        "avg_net_ret_pct": 0.0096
+      },
+      "B": {
+        "trades": 657,
+        "tp_win_rate_pct": 24.35,
+        "pos_ret_rate_pct": 38.66,
+        "avg_net_ret_pct": -0.0425
+      }
+    }
+  },
+  "llm_A_only": {
+    "trades": 265,
+    "tp_win_rate_pct": 26.79,
+    "pos_ret_rate_pct": 35.85,
+    "avg_trade_ret_pct": -0.0524,
+    "total_compounded_return_pct": -0.7,
+    "max_drawdown_pct": -0.99,
+    "annualized_sharpe": -1.982,
+    "profit_factor": 0.858,
+    "by_grade": {
+      "A": {
+        "trades": 265,
+        "tp_win_rate_pct": 26.79,
+        "pos_ret_rate_pct": 35.85,
+        "avg_net_ret_pct": -0.0524
+      }
+    }
+  },
+  "llm_AB": {
+    "trades": 1373,
+    "tp_win_rate_pct": 26.15,
+    "pos_ret_rate_pct": 37.22,
+    "avg_trade_ret_pct": -0.0377,
+    "total_compounded_return_pct": -1.75,
+    "max_drawdown_pct": -1.9,
+    "annualized_sharpe": -4.475,
+    "profit_factor": 0.899,
+    "by_grade": {
+      "A": {
+        "trades": 187,
+        "tp_win_rate_pct": 28.34,
+        "pos_ret_rate_pct": 35.29,
+        "avg_net_ret_pct": -0.056
+      },
+      "B": {
+        "trades": 1186,
+        "tp_win_rate_pct": 25.8,
+        "pos_ret_rate_pct": 37.52,
+        "avg_net_ret_pct": -0.0348
+      }
+    }
+  }
+}

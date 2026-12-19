@@ -1,0 +1,27 @@
+{
+  "macro_total": 99,
+  "macro_by_type": {
+    "NFP": 37,
+    "CPI": 37,
+    "FOMC": 25
+  },
+  "earnings_total": 193,
+  "earnings_by_symbol": {
+    "AAPL": 14,
+    "MSFT": 13,
+    "NVDA": 13,
+    "AMZN": 12,
+    "META": 13,
+    "GOOGL": 12,
+    "AMD": 12,
+    "AVGO": 13,
+    "MU": 13,
+    "TSLA": 13,
+    "JPM": 13,
+    "COST": 13,
+    "WMT": 13,
+    "LLY": 13,
+    "XOM": 13
+  },
+  "missing_symbols": []
+}
